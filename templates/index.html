@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 AI Cover Generator - Создайте обложку для соцсетей</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --dark: #0f172a;
+            --dark-light: #1e293b;
+            --gray: #64748b;
+            --white: #ffffff;
+            --success: #10b981;
+            --error: #ef4444;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            min-height: 100vh;
+            color: var(--white);
+        }
+        
+        /* Header */
+        .header {
+            background: var(--dark-light);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--white);
+        }
+        
+        .logo span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover, .nav-links a.active { color: var(--white); }
+        
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 25px;
+        }
+        
+        .user-badge .avatar {
+            width: 28px;
+            height: 28px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .card {
+            background: var(--dark-light);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .card h3 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Token Warning */
+        .token-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .token-warning h4 {
+            color: #f59e0b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .token-warning p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .token-warning a {
+            display: inline-block;
+            background: #f59e0b;
+            color: var(--dark);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        /* Platform Select */
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .platform-btn {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 12px 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .platform-btn:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .platform-btn.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.2);
+        }
+        
+        .platform-btn .icon { font-size: 1.5rem; }
+        .platform-btn .name { font-size: 0.75rem; color: var(--gray); text-align: center; }
+        
+        /* Style Select */
+        .style-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .style-btn {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--white);
+        }
+        
+        .style-btn:hover {
+            border-color: var(--secondary);
+            background: rgba(236, 72, 153, 0.1);
+        }
+        
+        .style-btn.active {
+            border-color: var(--secondary);
+            background: rgba(236, 72, 153, 0.2);
+        }
+        
+        .style-btn {
+            position: relative;
+        }
+        
+        .style-preview {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 10px;
+            width: 300px;
+            height: 200px;
+            background: var(--dark-light);
+            border: 2px solid var(--secondary);
+            border-radius: 12px;
+            padding: 10px;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        
+        .style-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .style-btn:hover .style-preview {
+            opacity: 1;
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        /* Prompt Input */
+        .prompt-section {
+            background: var(--dark-light);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .prompt-header h3 {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .prompt-header .size-info {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            color: var(--white);
+            font-size: 1rem;
+            resize: vertical;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        textarea::placeholder { color: var(--gray); }
+        
+        /* Images Section */
+        .images-section {
+            background: rgba(6, 182, 212, 0.05);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 12px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .images-header {
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .images-header:hover {
+            background: rgba(6, 182, 212, 0.1);
+        }
+        
+        .images-header h4 {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--accent);
+            margin: 0;
+        }
+        
+        .toggle-icon {
+            color: var(--accent);
+            transition: transform 0.3s;
+        }
+        
+        .toggle-icon.open {
+            transform: rotate(180deg);
+        }
+        
+        .images-content {
+            padding: 0 15px 15px;
+            border-top: 1px solid rgba(6, 182, 212, 0.1);
+        }
+        
+        .images-hint {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+        
+        .image-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .image-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+            min-width: 70px;
+        }
+        
+        .image-url-input {
+            flex: 1;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: var(--white);
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .image-url-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(6, 182, 212, 0.1);
+        }
+        
+        .image-url-input::placeholder {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .images-note {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-top: 12px;
+            font-style: italic;
+        }
+        
+        .upload-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .upload-title {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .upload-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .upload-btn {
+            padding: 8px 15px;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            color: var(--accent);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-btn:hover {
+            background: rgba(6, 182, 212, 0.2);
+        }
+        
+        .upload-btn.uploaded {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        .api-info {
+            text-align: center;
+            padding: 10px;
+            margin-top: 15px;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .api-info strong {
+            color: var(--accent);
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--gradient);
+            border: none;
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* Examples */
+        .examples-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .example-btn {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .example-btn:hover {
+            background: rgba(6, 182, 212, 0.2);
+        }
+        
+        /* Result Section */
+        .result-section {
+            background: var(--dark-light);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            min-height: 300px;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-header h3 {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 20px;
+            text-align: center;
+        }
+        
+        .result-placeholder .icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+        
+        .result-placeholder p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+        
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .loading p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+        
+        /* Result Image */
+        .result-image {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .result-image img {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+        }
+        
+        .result-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .result-actions a, .result-actions button {
+            flex: 1;
+            min-width: 150px;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .download-btn {
+            background: var(--success);
+            color: var(--white);
+            border: none;
+        }
+        
+        .download-btn:hover {
+            background: #059669;
+        }
+        
+        .new-btn {
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .new-btn:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        
+        /* Error */
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .error-message h4 { margin-bottom: 10px; }
+        
+        /* Format Examples */
+        .format-examples {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .format-example-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .example-image {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        
+        .realistic-example {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .cartoon-example {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .anime-example {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .example-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-align: center;
+        }
+        
+        /* Format Selection */
+        .format-btn {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--white);
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .format-btn:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .format-btn.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.2);
+        }
+        
+        /* Prompt Generator */
+        .prompt-generator-section {
+            background: var(--dark-light);
+            border-radius: 16px;
+            padding: 0;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .prompt-generator-header {
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s;
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .prompt-generator-header:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .prompt-generator-header h3 {
+            font-size: 1.1rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .prompt-generator-content {
+            padding: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .generator-hint {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .generator-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .input-group label {
+            font-size: 0.9rem;
+            color: var(--white);
+            font-weight: 500;
+        }
+        
+        .input-group input,
+        .input-group textarea {
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: var(--white);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .input-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .generate-prompt-btn {
+            padding: 14px 25px;
+            background: var(--gradient);
+            border: none;
+            border-radius: 10px;
+            color: var(--white);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .generate-prompt-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+        
+        .generated-prompt-box {
+            margin-top: 20px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .generated-prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .generated-prompt-header span {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .prompt-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .action-btn.accept {
+            background: var(--success);
+            color: var(--white);
+        }
+        
+        .action-btn.regenerate {
+            background: var(--primary);
+            color: var(--white);
+        }
+        
+        .action-btn.edit {
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .generated-prompt-text {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            color: var(--white);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+        <header class="header">
+        <div class="header-content">
+            <a href="/covers/" class="logo">
+                🎨 <span>AI Cover</span> Generator
+            </a>
+            <nav class="nav-links">
+                <a href="/covers/" class="active">Генератор</a>
+                <a href="/covers/comics">Комиксы</a>
+                <a href="/covers/caricature">Карикатуры</a>
+                <a href="/covers/history">История</a>
+                <a href="/covers/settings">Настройки</a>
+                <div class="user-badge">
+                    <div class="avatar">{{ username[0].upper() if username else '?' }}</div>
+                    <span>{{ username }}</span>
+            </div>
+                <a href="/covers/logout">Выйти</a>
+            </nav>
+            </div>
+        </header>
+
+    <div class="container">
+        {% if not has_token %}
+        <div class="token-warning">
+            <h4>⚠️ API токен не настроен</h4>
+            <p>Для генерации обложек необходимо добавить ваш API токен от Kie.ai. Получите бесплатные кредиты при регистрации!</p>
+            <a href="/covers/settings">🔑 Добавить токен</a>
+                </div>
+        {% endif %}
+        
+        <div class="main-grid">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Platform Selection -->
+                <div class="card">
+                    <h3>📱 Выберите платформу</h3>
+                    <div class="platform-grid">
+                        {% for key, platform in sizes.items() %}
+                        <button class="platform-btn {% if loop.first %}active{% endif %}" 
+                                data-platform="{{ key }}"
+                                data-width="{{ platform.width }}"
+                                data-height="{{ platform.height }}">
+                            <span class="icon">{{ platform.icon }}</span>
+                            <span class="name">{{ platform.name }}</span>
+                        </button>
+                        {% endfor %}
+                </div>
+                </div>
+                
+                <!-- Style Selection -->
+                <div class="card">
+                    <h3>🎨 Выберите стиль</h3>
+                    <div class="style-list">
+                        {% for key, style in styles.items() %}
+                        <button class="style-btn {% if loop.first %}active{% endif %}" 
+                                data-style="{{ key }}"
+                                data-preview="{{ style.preview if style.preview else '' }}">
+                            <span>{{ style.icon }}</span>
+                            <span>{{ style.name }}</span>
+                            {% if style.preview %}
+                            <div class="style-preview">
+                                <img src="{{ style.preview }}" alt="{{ style.name }}" loading="lazy">
+                            </div>
+                            {% endif %}
+                        </button>
+                        {% endfor %}
+                </div>
+            </div>
+
+                <!-- Format Examples -->
+                <div class="card">
+                    <h3>👀 Примеры форматов</h3>
+                    <p style="color: var(--gray); font-size: 0.85rem; margin-bottom: 15px;">Одна и та же тема в разных стилях:</p>
+                    <div class="format-examples">
+                        <div class="format-example-item">
+                            <div class="example-image realistic-example">
+                                <span style="font-size: 2rem;">📸</span>
+                                </div>
+                            <span class="example-label">Реалистичный</span>
+                            </div>
+                        <div class="format-example-item">
+                            <div class="example-image cartoon-example">
+                                <span style="font-size: 2rem;">🎨</span>
+                                </div>
+                            <span class="example-label">Мультяшный</span>
+                            </div>
+                        <div class="format-example-item">
+                            <div class="example-image anime-example">
+                                <span style="font-size: 2rem;">🎌</span>
+                        </div>
+                            <span class="example-label">Аниме</span>
+                    </div>
+                                </div>
+                    <p style="color: var(--gray); font-size: 0.8rem; margin-top: 10px; font-style: italic;">Выберите формат ниже чтобы увидеть как будет выглядеть ваша обложка</p>
+                            </div>
+                
+                <!-- Format Selection -->
+                <div class="card">
+                    <h3>🎭 Формат изображения</h3>
+                    <div class="style-list">
+                        <button class="format-btn active" data-format="realistic">
+                            <span>📸</span>
+                            <span>Реалистичный</span>
+                        </button>
+                        <button class="format-btn" data-format="cartoon">
+                            <span>🎨</span>
+                            <span>Мультяшный</span>
+                        </button>
+                        <button class="format-btn" data-format="anime">
+                            <span>🎌</span>
+                            <span>Аниме</span>
+                        </button>
+                                </div>
+                            </div>
+                
+                <!-- Quick Examples -->
+                <div class="card">
+                    <h3>💡 Примеры промптов</h3>
+                    <div class="examples-list">
+                        {% for example in examples %}
+                        <button class="example-btn" data-prompt="{{ example.prompt }}">
+                            {{ example.title }}
+                        </button>
+                        {% endfor %}
+                                </div>
+                            </div>
+            </aside>
+            
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Prompt Generator -->
+                <div class="prompt-generator-section">
+                    <div class="prompt-generator-header" onclick="togglePromptGenerator()">
+                        <h3>🤖 Генератор промптов</h3>
+                        <span class="toggle-icon" id="prompt-toggle-icon">▼</span>
+                        </div>
+                    <div class="prompt-generator-content" id="prompt-generator-content" style="display: none;">
+                        <p class="generator-hint">Опишите тему и желания - мы создадим профессиональный промпт для генерации!</p>
+                        <div class="generator-inputs">
+                            <div class="input-group">
+                                <label>🎯 Тема обложки *</label>
+                                <input type="text" id="generator-topic" placeholder="Например: игровой канал, фитнес блог, кулинария...">
+                    </div>
+                            <div class="input-group">
+                                <label>📝 Что вы хотите видеть?</label>
+                                <textarea id="generator-description" placeholder="Опишите детали, цвета, настроение... (необязательно)"></textarea>
+                                </div>
+                            <button class="generate-prompt-btn" id="generate-prompt-btn">
+                                ✨ Сгенерировать промпт
+                            </button>
+                            </div>
+                        <div class="generated-prompt-box" id="generated-prompt-box" style="display: none;">
+                            <div class="generated-prompt-header">
+                                <span>📋 Сгенерированный промпт:</span>
+                                <div class="prompt-actions">
+                                    <button class="action-btn accept" onclick="acceptGeneratedPrompt()">✅ Использовать</button>
+                                    <button class="action-btn regenerate" onclick="regeneratePrompt()">🔄 Перегенерировать</button>
+                                    <button class="action-btn edit" onclick="editGeneratedPrompt()">✏️ Редактировать</button>
+                                </div>
+                            </div>
+                            <div class="generated-prompt-text" id="generated-prompt-text"></div>
+                                </div>
+                            </div>
+                        </div>
+                
+                <!-- Prompt Input -->
+                <div class="prompt-section">
+                    <div class="prompt-header">
+                        <h3>✍️ Опишите вашу обложку</h3>
+                        <div class="size-info" id="size-info">2560 × 1440 px</div>
+                    </div>
+                    <textarea id="prompt" placeholder="Опишите что должно быть на обложке. Например: Gaming channel banner with neon lights, futuristic style, dark background with purple and blue glow..."></textarea>
+                    
+                    <!-- Reference Images Section -->
+                    <div class="images-section">
+                        <div class="images-header" onclick="toggleImagesSection()">
+                            <h4>📷 Добавить свои фото (опционально)</h4>
+                            <span class="toggle-icon" id="toggle-icon">▼</span>
+                                </div>
+                        <div class="images-content" id="images-content" style="display: none;">
+                            <p class="images-hint">Добавьте до 5 ссылок на фото для использования как референс. Нейросеть учтёт ваши изображения при генерации.</p>
+                            <div class="image-inputs">
+                                <div class="image-input-group">
+                                    <span class="input-label">📷 Фото 1:</span>
+                                    <input type="url" id="image-url-1" class="image-url-input" placeholder="https://example.com/photo1.jpg">
+                            </div>
+                                <div class="image-input-group">
+                                    <span class="input-label">📷 Фото 2:</span>
+                                    <input type="url" id="image-url-2" class="image-url-input" placeholder="https://example.com/photo2.jpg">
+                                </div>
+                                <div class="image-input-group">
+                                    <span class="input-label">📷 Фото 3:</span>
+                                    <input type="url" id="image-url-3" class="image-url-input" placeholder="https://example.com/photo3.jpg">
+                            </div>
+                                <div class="image-input-group">
+                                    <span class="input-label">📷 Фото 4:</span>
+                                    <input type="url" id="image-url-4" class="image-url-input" placeholder="https://example.com/photo4.jpg">
+                        </div>
+                                <div class="image-input-group">
+                                    <span class="input-label">📷 Фото 5:</span>
+                                    <input type="url" id="image-url-5" class="image-url-input" placeholder="https://example.com/photo5.jpg">
+                    </div>
+                                </div>
+                            <div class="upload-section">
+                                <p class="upload-title">📤 Или загрузите фото с компьютера:</p>
+                                <div class="upload-buttons">
+                                    <input type="file" id="file-upload-1" accept="image/*" style="display: none;" onchange="handleFileUpload(1, this)">
+                                    <input type="file" id="file-upload-2" accept="image/*" style="display: none;" onchange="handleFileUpload(2, this)">
+                                    <input type="file" id="file-upload-3" accept="image/*" style="display: none;" onchange="handleFileUpload(3, this)">
+                                    <input type="file" id="file-upload-4" accept="image/*" style="display: none;" onchange="handleFileUpload(4, this)">
+                                    <input type="file" id="file-upload-5" accept="image/*" style="display: none;" onchange="handleFileUpload(5, this)">
+                                    <button type="button" class="upload-btn" onclick="document.getElementById('file-upload-1').click()">📁 Загрузить фото 1</button>
+                                    <button type="button" class="upload-btn" onclick="document.getElementById('file-upload-2').click()">📁 Загрузить фото 2</button>
+                                    <button type="button" class="upload-btn" onclick="document.getElementById('file-upload-3').click()">📁 Загрузить фото 3</button>
+                                    <button type="button" class="upload-btn" onclick="document.getElementById('file-upload-4').click()">📁 Загрузить фото 4</button>
+                                    <button type="button" class="upload-btn" onclick="document.getElementById('file-upload-5').click()">📁 Загрузить фото 5</button>
+                            </div>
+                                </div>
+                            <p class="images-note">💡 Используйте прямые ссылки на изображения (заканчиваются на .jpg, .png, .webp) или загрузите файлы с компьютера</p>
+                            </div>
+                        </div>
+
+                    <div class="api-info">
+                        <span>🤖 Powered by <strong>Nano Banana Pro</strong> (Kie.ai)</span>
+                </div>
+                
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <button class="generate-btn" id="generate-btn" {% if not has_token %}disabled{% endif %}>
+                            <span>✨</span>
+                            <span>Сгенерировать обложку</span>
+                        </button>
+                        <button class="stop-btn" id="stop-btn" style="display: none; padding: 16px 24px; background: #ef4444; border: none; border-radius: 12px; color: white; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                            <span>⏹️ Остановить</span>
+                        </button>
+                    </div>
+                                </div>
+                
+                <!-- Result -->
+                <div class="result-section" id="result-section">
+                    <div class="result-header">
+                        <h3>🖼️ Результат</h3>
+                            </div>
+                    <div class="result-placeholder" id="result-placeholder">
+                        <div class="icon">🎨</div>
+                        <p>Выберите платформу, стиль и опишите желаемую обложку</p>
+                                </div>
+                    <div class="loading" id="loading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p id="loading-text">Генерация обложки...</p>
+                            </div>
+                    <div class="result-image" id="result-image" style="display: none;">
+                        <img id="generated-image" src="" alt="Generated cover">
+                        <div class="result-actions">
+                            <a id="download-link" href="" download class="download-btn">
+                                ⬇️ Скачать
+                            </a>
+                            <button class="new-btn" onclick="resetGenerator()">
+                                🔄 Создать новую
+                            </button>
+                                </div>
+                            </div>
+                    <div class="error-message" id="error-message" style="display: none;">
+                        <h4>❌ Ошибка</h4>
+                        <p id="error-text"></p>
+                        </div>
+                    </div>
+            </main>
+                </div>
+                </div>
+    
+    <script>
+        // Загружаем сохранённое состояние из localStorage
+        let selectedPlatform = localStorage.getItem('selectedPlatform') || 'youtube_banner';
+        let selectedStyle = localStorage.getItem('selectedStyle') || 'modern';
+        let selectedFormat = localStorage.getItem('selectedFormat') || 'realistic';
+        let savedPrompt = localStorage.getItem('savedPrompt') || '';
+        
+        // Функция сохранения состояния
+        function saveState() {
+            localStorage.setItem('selectedPlatform', selectedPlatform);
+            localStorage.setItem('selectedStyle', selectedStyle);
+            localStorage.setItem('selectedFormat', selectedFormat);
+            localStorage.setItem('savedPrompt', document.getElementById('prompt').value);
+        }
+        
+        // Восстанавливаем состояние при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            // Восстанавливаем выбранную платформу
+            const platformBtn = document.querySelector(`.platform-btn[data-platform="${selectedPlatform}"]`);
+            if (platformBtn) {
+                document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+                platformBtn.classList.add('active');
+                const width = platformBtn.dataset.width;
+                const height = platformBtn.dataset.height;
+                document.getElementById('size-info').textContent = `${width} × ${height} px`;
+            }
+            
+            // Восстанавливаем выбранный стиль
+            const styleBtn = document.querySelector(`.style-btn[data-style="${selectedStyle}"]`);
+            if (styleBtn) {
+                document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+                styleBtn.classList.add('active');
+            }
+            
+            // Восстанавливаем выбранный формат
+            const formatBtn = document.querySelector(`.format-btn[data-format="${selectedFormat}"]`);
+            if (formatBtn) {
+                document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+                formatBtn.classList.add('active');
+            }
+            
+            // Восстанавливаем промпт
+            if (savedPrompt) {
+                document.getElementById('prompt').value = savedPrompt;
+            }
+        });
+        
+        // Сохраняем состояние при изменении
+        window.addEventListener('beforeunload', saveState);
+        
+        // Platform selection
+        document.querySelectorAll('.platform-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedPlatform = btn.dataset.platform;
+                localStorage.setItem('selectedPlatform', selectedPlatform);
+                
+                const width = btn.dataset.width;
+                const height = btn.dataset.height;
+                document.getElementById('size-info').textContent = `${width} × ${height} px`;
+            });
+        });
+        
+        // Style selection
+        document.querySelectorAll('.style-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedStyle = btn.dataset.style;
+                localStorage.setItem('selectedStyle', selectedStyle);
+            });
+        });
+        
+        // Format selection
+        document.querySelectorAll('.format-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedFormat = btn.dataset.format;
+                localStorage.setItem('selectedFormat', selectedFormat);
+            });
+        });
+        
+        // Сохраняем промпт при вводе
+        document.getElementById('prompt').addEventListener('input', () => {
+            localStorage.setItem('savedPrompt', document.getElementById('prompt').value);
+        });
+        
+        // Example prompts
+        document.querySelectorAll('.example-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const prompt = btn.dataset.prompt;
+                document.getElementById('prompt').value = prompt;
+                localStorage.setItem('savedPrompt', prompt);
+            });
+        });
+        
+        // Toggle images section
+        function toggleImagesSection() {
+            const content = document.getElementById('images-content');
+            const icon = document.getElementById('toggle-icon');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.classList.add('open');
+            } else {
+                content.style.display = 'none';
+                icon.classList.remove('open');
+            }
+        }
+        
+        // Get image URLs
+        function getImageUrls() {
+            const urls = [];
+            for (let i = 1; i <= 5; i++) {
+                const input = document.getElementById(`image-url-${i}`);
+                if (input && input.value.trim()) {
+                    urls.push(input.value.trim());
+                }
+            }
+            return urls;
+        }
+        
+        async function handleFileUpload(photoNum, input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const uploadBtn = document.querySelector(`button[onclick*="file-upload-${photoNum}"]`);
+            if (uploadBtn) {
+                uploadBtn.disabled = true;
+                uploadBtn.textContent = '⏳ Загрузка...';
+            }
+            
+            try {
+                const response = await fetch('/covers/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Заполняем соответствующее поле URL
+                    const urlInput = document.getElementById(`image-url-${photoNum}`);
+                    if (urlInput) {
+                        urlInput.value = data.url;
+                    }
+                    if (uploadBtn) {
+                        uploadBtn.classList.add('uploaded');
+                        uploadBtn.textContent = '✅ Загружено';
+                    }
+                } else {
+                    alert('Ошибка загрузки: ' + (data.error || 'Неизвестная ошибка'));
+                    if (uploadBtn) {
+                        uploadBtn.disabled = false;
+                        uploadBtn.textContent = `📁 Загрузить фото ${photoNum}`;
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка загрузки: ' + error.message);
+                if (uploadBtn) {
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = `📁 Загрузить фото ${photoNum}`;
+                }
+            }
+        }
+        
+        // Prompt Generator Functions
+        function togglePromptGenerator() {
+            const content = document.getElementById('prompt-generator-content');
+            const icon = document.getElementById('prompt-toggle-icon');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.classList.add('open');
+            } else {
+                content.style.display = 'none';
+                icon.classList.remove('open');
+            }
+        }
+        
+        async function generatePrompt() {
+            const topic = document.getElementById('generator-topic').value.trim();
+            if (!topic) {
+                alert('Пожалуйста, укажите тему обложки');
+                return;
+            }
+            
+            const description = document.getElementById('generator-description').value.trim();
+            const btn = document.getElementById('generate-prompt-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Генерирую...';
+            
+            try {
+                const response = await fetch('/covers/api/generate-prompt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        topic: topic,
+                        description: description,
+                        platform: selectedPlatform,
+                        style: selectedStyle,
+                        format: selectedFormat
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Show generated prompt
+                document.getElementById('generated-prompt-text').textContent = data.prompt;
+                document.getElementById('generated-prompt-box').style.display = 'block';
+                
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✨ Сгенерировать промпт';
+            }
+        }
+        
+        function acceptGeneratedPrompt() {
+            const promptText = document.getElementById('generated-prompt-text').textContent;
+            document.getElementById('prompt').value = promptText;
+            localStorage.setItem('savedPrompt', promptText);
+            document.getElementById('generated-prompt-box').style.display = 'none';
+            togglePromptGenerator();
+        }
+        
+        function regeneratePrompt() {
+            generatePrompt();
+        }
+        
+        function editGeneratedPrompt() {
+            const promptText = document.getElementById('generated-prompt-text').textContent;
+            document.getElementById('prompt').value = promptText;
+            localStorage.setItem('savedPrompt', promptText);
+            document.getElementById('generated-prompt-box').style.display = 'none';
+        }
+        
+        // Attach generate prompt button
+        document.getElementById('generate-prompt-btn').addEventListener('click', generatePrompt);
+        
+        // Variables for stop functionality
+        let currentTaskId = null;
+        let statusCheckInterval = null;
+        let isStopped = false;
+        
+        // Stop button handler
+        document.getElementById('stop-btn').addEventListener('click', async () => {
+            if (currentTaskId) {
+                isStopped = true;
+                if (statusCheckInterval) {
+                    clearInterval(statusCheckInterval);
+                    statusCheckInterval = null;
+                }
+                
+                // Try to cancel task on server
+                try {
+                    await fetch(`/covers/api/stop/${currentTaskId}`, { method: 'POST' });
+                } catch (e) {
+                    console.log('Stop request failed:', e);
+                }
+                
+                // Reset UI
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('generate-btn').disabled = false;
+                document.getElementById('stop-btn').style.display = 'none';
+                document.getElementById('result-placeholder').style.display = 'flex';
+                currentTaskId = null;
+                alert('Генерация остановлена');
+            }
+        });
+        
+        // Generate button
+        document.getElementById('generate-btn').addEventListener('click', async () => {
+            const prompt = document.getElementById('prompt').value.trim();
+            
+            if (!prompt) {
+                alert('Пожалуйста, опишите желаемую обложку');
+                return;
+            }
+            
+            // Reset stop flag
+            isStopped = false;
+            
+            // Get reference image URLs
+            const imageUrls = getImageUrls();
+            
+            // Show loading
+            document.getElementById('result-placeholder').style.display = 'none';
+            document.getElementById('result-image').style.display = 'none';
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('generate-btn').disabled = true;
+            document.getElementById('stop-btn').style.display = 'block';
+            
+            try {
+                // Create task with image URLs and format
+                const response = await fetch('/covers/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        platform: selectedPlatform,
+                        style: selectedStyle,
+                        format: selectedFormat,
+                        prompt: prompt,
+                        image_urls: imageUrls
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Poll for result
+                currentTaskId = data.taskId;
+                document.getElementById('loading-text').textContent = 'Генерация... Это может занять 30-60 секунд';
+                
+                let attempts = 0;
+                const maxAttempts = 60;
+                
+                const checkStatus = async () => {
+                    if (isStopped) {
+                        return;
+                    }
+                    
+                    if (attempts >= maxAttempts) {
+                        throw new Error('Превышено время ожидания. Попробуйте снова.');
+                    }
+                    
+                    const statusResponse = await fetch(`/covers/api/status/${currentTaskId}`);
+                    const statusData = await statusResponse.json();
+                    
+                    if (statusData.state === 'success' && statusData.imageUrl) {
+                        // Success!
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('result-image').style.display = 'flex';
+                        document.getElementById('generated-image').src = statusData.imageUrl;
+                        document.getElementById('download-link').href = statusData.imageUrl;
+                        document.getElementById('generate-btn').disabled = false;
+                        document.getElementById('stop-btn').style.display = 'none';
+                        currentTaskId = null;
+                        if (statusCheckInterval) {
+                            clearInterval(statusCheckInterval);
+                            statusCheckInterval = null;
+                        }
+                    } else if (statusData.state === 'fail') {
+                        throw new Error(statusData.error || 'Генерация не удалась');
+                    } else {
+                        // Still processing
+                        attempts++;
+                        if (!isStopped) {
+                            statusCheckInterval = setTimeout(checkStatus, 2000);
+                        }
+                    }
+                };
+                
+                await checkStatus();
+                
+            } catch (error) {
+                if (!isStopped) {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('error-message').style.display = 'block';
+                    document.getElementById('error-text').textContent = error.message;
+                }
+                document.getElementById('generate-btn').disabled = false;
+                document.getElementById('stop-btn').style.display = 'none';
+                currentTaskId = null;
+                if (statusCheckInterval) {
+                    clearInterval(statusCheckInterval);
+                    statusCheckInterval = null;
+                }
+            }
+        });
+        
+        function resetGenerator() {
+            document.getElementById('result-image').style.display = 'none';
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('result-placeholder').style.display = 'flex';
+            document.getElementById('prompt').value = '';
+            localStorage.setItem('savedPrompt', '');
+            // Clear image URLs
+            for (let i = 1; i <= 5; i++) {
+                const input = document.getElementById(`image-url-${i}`);
+                if (input) input.value = '';
+                const fileInput = document.getElementById(`file-upload-${i}`);
+                if (fileInput) fileInput.value = '';
+                const uploadBtn = document.querySelector(`button[onclick*="file-upload-${i}"]`);
+                if (uploadBtn) {
+                    uploadBtn.classList.remove('uploaded');
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = `📁 Загрузить фото ${i}`;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📜 История - AI Cover Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --dark: #0f172a;
+            --dark-light: #1e293b;
+            --gray: #64748b;
+            --white: #ffffff;
+            --success: #10b981;
+            --error: #ef4444;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            min-height: 100vh;
+            color: var(--white);
+        }
+        
+        .header {
+            background: var(--dark-light);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 15px 20px;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--white);
+        }
+        
+        .logo span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover, .nav-links a.active { color: var(--white); }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--dark-light);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+        
+        .empty-state a {
+            display: inline-block;
+            padding: 14px 30px;
+            background: var(--gradient);
+            border-radius: 10px;
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .empty-state a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+        
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .history-card {
+            background: var(--dark-light);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .history-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-color: var(--primary);
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .card-image .placeholder {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+        
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        
+        .status-badge.processing {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+        }
+        
+        .status-badge.failed {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+        
+        .card-content {
+            padding: 20px;
+        }
+        
+        .card-platform {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .card-platform .icon { font-size: 1.2rem; }
+        
+        .card-platform .name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .card-platform .style {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+        
+        .card-prompt {
+            color: var(--gray);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .card-date {
+            color: var(--gray);
+            font-size: 0.75rem;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .card-actions a {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .card-actions .download {
+            background: var(--primary);
+            color: var(--white);
+        }
+        
+        .card-actions .download:hover {
+            background: var(--primary-dark);
+        }
+        
+        .card-actions .view {
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+        }
+        
+        .card-actions .view:hover {
+            background: rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/covers/" class="logo">
+                🎨 <span>AI Cover</span> Generator
+            </a>
+            <nav class="nav-links">
+                <a href="/covers/">Генератор</a>
+                <a href="/covers/history" class="active">История</a>
+                <a href="/covers/settings">Настройки</a>
+                <a href="/covers/logout">Выйти</a>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>📜 История генераций</h1>
+            {% if generations %}
+            <button id="clear-history-btn" style="padding: 12px 24px; background: #ef4444; border: none; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                🗑️ Очистить историю
+            </button>
+            {% endif %}
+        </div>
+        
+        {% if warning_count and warning_count > 0 %}
+        <div style="background: rgba(255, 193, 7, 0.1); border: 2px solid #ffc107; border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <strong style="font-size: 1.1rem;">Внимание!</strong>
+            </div>
+            <p style="color: #ffc107; line-height: 1.6;">
+                У вас есть {{ warning_count }} записей, которые будут автоматически удалены через {{ 3 - oldest_warning if oldest_warning else 1 }} день(дня).
+                История генераций хранится только 3 дня. Сохраните важные результаты!
+            </p>
+        </div>
+        {% elif oldest_warning and oldest_warning >= 2 %}
+        <div style="background: rgba(255, 193, 7, 0.1); border: 2px solid #ffc107; border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <strong style="font-size: 1.1rem;">Внимание!</strong>
+            </div>
+            <p style="color: #ffc107; line-height: 1.6;">
+                Ваша история генераций будет автоматически удалена через {{ 3 - oldest_warning }} день(дня).
+                История хранится только 3 дня. Сохраните важные результаты!
+            </p>
+        </div>
+        {% endif %}
+        
+        {% if not generations %}
+        <div class="empty-state">
+            <div class="icon">🎨</div>
+            <h2>Пока ничего нет</h2>
+            <p>Создайте свою первую обложку для социальных сетей</p>
+            <a href="/covers/">✨ Создать обложку</a>
+        </div>
+        {% else %}
+        <div class="history-grid">
+            {% for gen in generations %}
+            <div class="history-card">
+                <div class="card-image">
+                    {% if gen.image_url %}
+                    <img src="{{ gen.image_url }}" alt="Generated cover">
+                    {% else %}
+                    <div class="placeholder">🖼️</div>
+                    {% endif %}
+                    <span class="status-badge {{ gen.status }}">
+                        {% if gen.status == 'success' %}✅ Готово{% endif %}
+                        {% if gen.status == 'processing' %}⏳ В процессе{% endif %}
+                        {% if gen.status == 'failed' %}❌ Ошибка{% endif %}
+                    </span>
+                </div>
+                <div class="card-content">
+                    <div class="card-platform">
+                        <span class="name">{{ gen.platform }}</span>
+                        <span class="style">{{ gen.style }}</span>
+                    </div>
+                    <p class="card-prompt">{{ gen.prompt }}</p>
+                    <span class="card-date">{{ gen.created_at }}</span>
+                    
+                    {% if gen.image_url %}
+                    <div class="card-actions">
+                        <a href="{{ gen.image_url }}" target="_blank" class="view">👁️ Открыть</a>
+                        <a href="{{ gen.image_url }}" download class="download">⬇️ Скачать</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        document.getElementById('clear-history-btn')?.addEventListener('click', async function() {
+            if (!confirm('Вы уверены, что хотите очистить всю историю генераций? Это действие нельзя отменить.')) {
+                return;
+            }
+            
+            this.disabled = true;
+            this.textContent = '⏳ Очищаю...';
+            
+            try {
+                const response = await fetch('/covers/api/clear-history', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ История очищена!');
+                    location.reload();
+                } else {
+                    alert('❌ Ошибка: ' + data.error);
+                    this.disabled = false;
+                    this.textContent = '🗑️ Очистить историю';
+                }
+            } catch (error) {
+                alert('❌ Ошибка: ' + error.message);
+                this.disabled = false;
+                this.textContent = '🗑️ Очистить историю';
+            }
+        });
+    </script>
+</body>
+</html>
+
